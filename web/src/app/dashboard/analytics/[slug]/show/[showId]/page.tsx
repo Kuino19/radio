@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { ListenerRoster } from '@/components/ListenerRoster'
 import {
   ArrowLeft,
   Clock,
@@ -273,43 +274,7 @@ export default async function ShowAnalyticsPage({ params }: ShowAnalyticsPagePro
             <p className="text-xs text-[#A39B91] py-8 text-center">
               No individual session logs recorded for this broadcast.
             </p>
-          ) : (
-            <div className="space-y-2 max-h-96 overflow-y-auto pr-1 divide-y divide-[#2A2724]/40">
-              {sessions.map((s) => (
-                <div key={s.id} className="pt-2.5 first:pt-0 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-[#0E0D0C] border border-[#2A2724] flex items-center justify-center font-bold text-[10px] text-[#F2B544] shrink-0">
-                      {s.display_name.slice(0, 1).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[#F4EFE8] font-medium truncate block max-w-[130px]">
-                          {s.display_name}
-                        </span>
-                        {s.is_guest && (
-                          <span className="text-[9px] text-[#A39B91] bg-[#0E0D0C] px-1.5 py-0.2 rounded border border-[#2A2724]">
-                            guest
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10px] text-[#A39B91]">
-                        {s.city ? `${s.city}, ${s.country}` : s.country || 'Nigeria'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] font-mono text-[#F4EFE8]">
-                      {new Date(s.joined_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                    <span className="block text-[9px] text-[#A39B91]">
-                      {s.device_type || 'Mobile'}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          ) : <ListenerRoster sessions={sessions} />}
         </div>
 
         {/* Live Chat Log */}
