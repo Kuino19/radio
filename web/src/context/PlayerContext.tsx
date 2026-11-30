@@ -224,6 +224,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   // Play channel request
   const playChannel = useCallback((track: ChannelTrack) => {
+    // The live show page has its own listener check-in and audio player. Do not
+    // let the shared player auto-open a modal over that page during hydration.
+    if (typeof window !== 'undefined' && /^\/live\//.test(window.location.pathname)) {
+      // The dedicated live page owns playback and attendance; avoid a second
+      // global player or name prompt covering its controls.
+      setShowGuestModal(false)
+      pendingTrackRef.current = null
+      return
+    }
+
     // Require a real listener name before starting audio so attendance is attributed correctly.
     if (!currentDisplayName) {
       const saved = getSavedGuestName()
@@ -374,7 +384,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         bufferHealth,
         audioQuality: isHiFi ? '128 kbps Stereo Hi-Fi' : '64 kbps Voice Mono',
         currentDisplayName,
-        setListenerName: setCurrentDisplayName,
+        setListenerName: (name: string) => {
+          setCurrentDisplayName(name)
+        },
         playbackError,
         playbackRate,
         currentTime,
