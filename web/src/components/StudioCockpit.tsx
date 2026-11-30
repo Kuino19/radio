@@ -571,8 +571,10 @@ export function StudioCockpit({ channel, onReturnToDashboard }: StudioCockpitPro
   }
 
   const handleCopyLink = async () => {
-    const path = currentShowId ? `/live/${currentShowId}` : `/c/${channel.slug}`
-    const url = typeof window !== 'undefined' ? `${window.location.origin}${path}` : `https://lisnr.goanitech.com${path}`
+    const path = currentShowId ? `/live/${channel.slug}/${currentShowId}` : `/c/${channel.slug}`
+    const url = typeof window !== 'undefined'
+      ? `${window.location.origin}${path}`
+      : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://lisnr.goanitech.com'}${path}`
     try {
       await navigator.clipboard.writeText(url)
       setCopiedLink(true)
@@ -712,7 +714,9 @@ export function StudioCockpit({ channel, onReturnToDashboard }: StudioCockpitPro
                 </span>
                 <span className="font-mono text-xs text-[#F2B544] truncate select-all">
                   {currentShowId
-                    ? typeof window !== 'undefined' ? `${window.location.origin}/live/${currentShowId}` : `lisnr.goanitech.com/live/${currentShowId}`
+                    ? typeof window !== 'undefined'
+                      ? `${window.location.origin}/live/${channel.slug}/${currentShowId}`
+                      : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://lisnr.goanitech.com'}/live/${channel.slug}/${currentShowId}`
                     : 'Go live to generate a unique show link'}
                 </span>
               </div>
@@ -957,8 +961,8 @@ export function StudioCockpit({ channel, onReturnToDashboard }: StudioCockpitPro
         onClose={() => setShowShareModal(false)}
         title={showTitle.trim() || `${channel.name} Live`}
         url={typeof window !== 'undefined'
-          ? `${window.location.origin}${currentShowId ? `/live/${currentShowId}` : `/c/${channel.slug}`}`
-          : `https://lisnr.goanitech.com${currentShowId ? `/live/${currentShowId}` : `/c/${channel.slug}`}`}
+          ? `${window.location.origin}${currentShowId ? `/live/${channel.slug}/${currentShowId}` : `/c/${channel.slug}`}`
+          : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://lisnr.goanitech.com'}${currentShowId ? `/live/${channel.slug}/${currentShowId}` : `/c/${channel.slug}`}`}
       />
     </div>
   )

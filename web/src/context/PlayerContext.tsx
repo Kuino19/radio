@@ -83,7 +83,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     const sendHeartbeat = async () => {
       try {
-        const name = currentDisplayName || getSavedGuestName() || 'Guest Listener'
+        const name = currentDisplayName || getSavedGuestName()
+        if (!name) return
         const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
         await fetch('/api/heartbeat', {
           method: 'POST',
@@ -223,14 +224,15 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   // Play channel request
   const playChannel = useCallback((track: ChannelTrack) => {
-    // If guest name not yet loaded, auto-assign default without interrupting playback
+    // Require a real listener name before starting audio so attendance is attributed correctly.
     if (!currentDisplayName) {
       const saved = getSavedGuestName()
       if (saved) {
         setCurrentDisplayName(saved)
       } else {
-        const fallback = `Guest-${Math.floor(1000 + Math.random() * 9000)}`
-        setCurrentDisplayName(fallback)
+        pendingTrackRef.current = track
+        setShowGuestModal(true)
+        return
       }
     }
 

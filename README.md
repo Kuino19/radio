@@ -47,7 +47,8 @@ Speech-first live audio and on-demand broadcast platform for sermons, talk shows
 1. `cd web`
 2. `npm install`
 3. Configure `.env.local` using `.env.example`.
-4. `npm run build` or `npm run dev`
+4. Set `NEXT_PUBLIC_SITE_URL` to the public LISNR website domain (for example, `https://lisnr.goanitech.com`). This is used for canonical URLs and share previews; `NEXT_PUBLIC_STREAM_BASE_URL` should remain the separate audio backend domain.
+5. `npm run build` or `npm run dev`
 
 ### 4. Production monitoring and recovery
 

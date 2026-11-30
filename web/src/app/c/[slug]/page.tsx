@@ -8,6 +8,7 @@ import { LiveChat } from '@/components/LiveChat'
 import { RecordingsList } from '@/components/RecordingsList'
 import { StationMobileTabs } from '@/components/StationMobileTabs'
 import { Users, Calendar, Radio, Clock, ShieldAlert } from 'lucide-react'
+import { getChannelShareMetadata } from '@/lib/share-metadata'
 import type { Channel, Profile, Show, ScheduledShow, Recording } from '@/types/database'
 
 export const dynamic = 'force-dynamic'
@@ -17,6 +18,11 @@ interface ChannelPageProps {
   params: Promise<{
     slug: string
   }>
+}
+
+export async function generateMetadata({ params }: ChannelPageProps) {
+  const { slug } = await params
+  return getChannelShareMetadata(slug)
 }
 
 export default async function ChannelPage({ params }: ChannelPageProps) {

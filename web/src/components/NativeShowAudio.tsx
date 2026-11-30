@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, Loader2, Pause, Play, Radio, Volume2 } from 'lucide-react'
-import { getOrCreateAnonId, getSavedGuestName } from '@/lib/guest'
+import { getOrCreateAnonId } from '@/lib/guest'
 
 interface NativeShowAudioProps {
   channelId: string
@@ -61,6 +61,11 @@ export function NativeShowAudio({ channelId, channelSlug, showId, isLive, stream
       return
     }
 
+    if (liveStatus && !displayName?.trim()) {
+      setError('Enter your name or nickname before listening live.')
+      return
+    }
+
     setError(null)
     setIsLoading(true)
     try {
@@ -94,7 +99,7 @@ export function NativeShowAudio({ channelId, channelSlug, showId, isLive, stream
             channelId,
             showId,
             anonId: getOrCreateAnonId(),
-            displayName: displayName || getSavedGuestName() || 'Guest Listener',
+            displayName: displayName.trim(),
             userId: userId || null,
             deviceType: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'phone' : 'desktop',
             referrer: document.referrer || 'Direct',

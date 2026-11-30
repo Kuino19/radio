@@ -45,15 +45,16 @@ export function LiveShowExperience({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      const savedName = getSavedGuestName()
       if (currentUserId) {
-        const name = currentUserDisplayName || 'Listener'
+        const name = currentUserDisplayName || savedName
         setGuestName(name)
-        setListenerName(name)
+        setNameInput(name || '')
+        if (name) setListenerName(name)
         setIdentityReady(true)
         return
       }
 
-      const savedName = getSavedGuestName()
       setGuestName(savedName)
       setNameInput(savedName || '')
       if (savedName) setListenerName(savedName)
@@ -105,17 +106,47 @@ export function LiveShowExperience({
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="lg:hidden">
-        <NativeShowAudio
-          channelId={channelId}
-          channelSlug={channelSlug}
-          showId={showId}
-          isLive={isLive}
-          streamUrl={streamUrl}
-          recordingUrl={recordingUrl}
-          displayName={displayName || null}
-          userId={currentUserId || null}
-          onActiveListeners={setListenerCount}
-        />
+        {!identityReady ? (
+          <div className="rounded-2xl border border-[#2A2724] bg-[#0E0D0C] p-4 text-sm text-[#A39B91]">Getting your listener check-in ready…</div>
+        ) : isLive && !displayName ? (
+          <section className="rounded-3xl border border-[#3A3020] bg-[linear-gradient(145deg,#1D1A16,#100F0D)] p-5 sm:p-6">
+            <div className="mb-4">
+              <h2 className="font-display text-lg font-bold text-[#F4EFE8]">Add your name to listen live</h2>
+              <p className="mt-1 text-sm text-[#A39B91]">Use a name or nickname. No account is needed; the host will see your name in the live audience.</p>
+            </div>
+            <form onSubmit={handleNameSubmit} className="flex flex-col gap-2 sm:flex-row">
+              <label htmlFor="listener-display-name" className="sr-only">Your name or nickname</label>
+              <input
+                id="listener-display-name"
+                autoComplete="nickname"
+                maxLength={30}
+                minLength={2}
+                required
+                value={nameInput}
+                onChange={(event) => setNameInput(event.target.value)}
+                placeholder="Your name or nickname"
+                className="min-h-12 min-w-0 flex-1 rounded-xl border border-[#39332A] bg-[#0E0D0C] px-4 text-base text-[#F4EFE8] placeholder:text-[#746E66] transition focus:border-[#F2B544] focus:outline-none focus:ring-2 focus:ring-[#F2B544]/15"
+              />
+              <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#F2B544] px-5 text-sm font-bold text-[#0E0D0C] transition hover:brightness-105 active:scale-[0.98]">
+                <Send className="h-4 w-4" />
+                Continue to live audio
+              </button>
+            </form>
+            {nameError && <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-[#FF6B60]"><AlertCircle className="h-4 w-4 shrink-0" />{nameError}</p>}
+          </section>
+        ) : (
+          <NativeShowAudio
+            channelId={channelId}
+            channelSlug={channelSlug}
+            showId={showId}
+            isLive={isLive}
+            streamUrl={streamUrl}
+            recordingUrl={recordingUrl}
+            displayName={displayName || null}
+            userId={currentUserId || null}
+            onActiveListeners={setListenerCount}
+          />
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#2A2724] bg-[#100F0D] px-4 py-3">

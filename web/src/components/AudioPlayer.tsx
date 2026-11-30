@@ -28,6 +28,7 @@ interface AudioPlayerProps {
   isLive: boolean
   channelName: string
   channelSlug: string
+  sharePath?: string
   coverUrl?: string | null
   hostName?: string | null
   latestRecording?: Recording | null
@@ -41,6 +42,7 @@ export function AudioPlayer({
   isLive,
   channelName,
   channelSlug,
+  sharePath,
   coverUrl,
   hostName,
   latestRecording,
@@ -441,8 +443,8 @@ export function AudioPlayer({
         onClose={() => setShowShareModal(false)}
         title={channelName}
         url={typeof window !== 'undefined'
-          ? `${window.location.origin}${showSpecific && showId ? `/live/${showId}` : `/c/${channelSlug}`}`
-          : `https://radio.goanitech.com${showSpecific && showId ? `/live/${showId}` : `/c/${channelSlug}`}`}
+          ? `${window.location.origin}${sharePath || `/c/${channelSlug}`}`
+          : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://lisnr.goanitech.com'}${sharePath || `/c/${channelSlug}`}`}
         subtitle={hostName ? `Live broadcast hosted by ${hostName}` : undefined}
       />
     </>
