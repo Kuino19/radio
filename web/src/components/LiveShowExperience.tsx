@@ -35,7 +35,6 @@ export function LiveShowExperience({
   isOwner = false,
 }: LiveShowExperienceProps) {
   const { setListenerName } = usePlayer()
-  const [identityReady, setIdentityReady] = useState(false)
   const [guestName, setGuestName] = useState<string | null>(null)
   const [nameInput, setNameInput] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
@@ -46,19 +45,10 @@ export function LiveShowExperience({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const savedName = getSavedGuestName()
-      if (currentUserId) {
-        const name = currentUserDisplayName || savedName
-        setGuestName(name)
-        setNameInput(name || '')
-        if (name) setListenerName(name)
-        setIdentityReady(true)
-        return
-      }
-
-      setGuestName(savedName)
-      setNameInput(savedName || '')
-      if (savedName) setListenerName(savedName)
-      setIdentityReady(true)
+      const name = currentUserDisplayName || savedName
+      setGuestName(name)
+      setNameInput(name || '')
+      if (name) setListenerName(name)
     }, 0)
     return () => window.clearTimeout(timer)
   }, [currentUserId, currentUserDisplayName, setListenerName])
@@ -106,9 +96,7 @@ export function LiveShowExperience({
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="lg:hidden">
-        {!identityReady ? (
-          <div className="rounded-2xl border border-[#2A2724] bg-[#0E0D0C] p-4 text-sm text-[#A39B91]">Getting your listener check-in ready…</div>
-        ) : isLive && !displayName ? (
+        {isLive && !displayName ? (
           <section className="rounded-3xl border border-[#3A3020] bg-[linear-gradient(145deg,#1D1A16,#100F0D)] p-5 sm:p-6">
             <div className="mb-4">
               <h2 className="font-display text-lg font-bold text-[#F4EFE8]">Add your name to listen live</h2>
@@ -192,9 +180,7 @@ export function LiveShowExperience({
               <button ref={closeChatRef} type="button" onClick={() => setChatOpen(false)} aria-label="Close live chat" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#39332A] text-[#C7BFB4] transition hover:bg-white/5 hover:text-white"><X className="h-5 w-5" /></button>
             </header>
 
-            {!identityReady ? (
-              <div className="flex min-h-64 items-center justify-center rounded-2xl border border-[#2A2724] bg-[#1A1816] text-sm text-[#A39B91]">Preparing live chat…</div>
-            ) : displayName ? (
+            {displayName ? (
               <LiveChat
                 channelId={channelId}
                 showId={showId}
