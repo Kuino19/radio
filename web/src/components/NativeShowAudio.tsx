@@ -61,11 +61,6 @@ export function NativeShowAudio({ channelId, channelSlug, showId, isLive, stream
       return
     }
 
-    if (liveStatus && !displayName?.trim()) {
-      setError('Enter your name or nickname before listening live.')
-      return
-    }
-
     setError(null)
     setIsLoading(true)
     try {
